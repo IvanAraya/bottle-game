@@ -11,9 +11,11 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<!-- "private" oculta la imagen desde el primer instante; solo la quita el modo de cámara trasera -->
+<body class="private">
   <main id="stage">
     <video id="video" playsinline muted></video>
+    <canvas id="outline" aria-hidden="true"></canvas>
     <svg id="overlay" aria-hidden="true"></svg>
   </main>
 
@@ -31,15 +33,22 @@
   </nav>
 
   <nav id="adjust-bar" hidden>
-    <span>Arrastra las esquinas hasta centrar cada marca en una botella.</span>
+    <span id="adjust-hint"></span>
     <button id="detect" class="secondary">Detectar</button>
     <button id="adjust-save" class="primary">Fijar</button>
+  </nav>
+
+  <nav id="framing-bar" hidden>
+    <button id="framing-settings" class="secondary">Ajustes</button>
+    <span id="framing-hint" role="status"></span>
+    <button id="framing-manual" class="secondary">Ajuste manual</button>
+    <button id="play" class="primary" disabled>Iniciar juego</button>
   </nav>
 
   <section id="welcome">
     <div>
       <h1>Juego de botellas</h1>
-      <p>Coloca el teléfono fijo en horizontal, con las dos filas de botellas dentro de la imagen.</p>
+      <p id="placement"></p>
       <p>Pregunta en voz alta <strong id="phrase-hint"></strong> y la app dirá cuántas están en su lugar.</p>
       <button id="start" class="primary">Comenzar</button>
       <p id="start-error" role="alert"></p>
@@ -51,9 +60,15 @@
   <dialog id="settings">
     <form method="dialog">
       <h2>Ajustes</h2>
+      <label>Cámara
+        <select id="set-camera">
+          <option value="front">Frontal: todos juegan</option>
+          <option value="rear">Trasera: con árbitro</option>
+        </select>
+      </label>
       <label>Frase de control <input id="set-phrase" type="text" maxlength="60" autocomplete="off"></label>
       <label>Botellas por fila <input id="set-n" type="number" min="3" max="12" required></label>
-      <label class="check"><input id="set-debug" type="checkbox"> Modo diagnóstico (revela la solución)</label>
+      <label class="check"><input id="set-debug" type="checkbox"> Modo diagnóstico (solo cámara trasera; revela la solución)</label>
       <button class="primary" value="save">Guardar</button>
     </form>
   </dialog>
