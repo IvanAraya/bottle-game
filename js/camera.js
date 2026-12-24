@@ -1,15 +1,15 @@
-// Cámara trasera, pantalla completa en horizontal y pantalla siempre encendida.
+// Cámara, pantalla completa en horizontal y pantalla siempre encendida.
 
 const PROCESS_WIDTH = 640;
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
 let wakeLock = null;
 
-export async function startCamera(video) {
+export async function startCamera(video, facing) {
   stopCamera(video);
   video.srcObject = await navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    video: { facingMode: { ideal: facing === 'front' ? 'user' : 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
   });
   await video.play();
 }

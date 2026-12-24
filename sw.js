@@ -1,9 +1,9 @@
 // Network first: siempre se intenta la red; la caché solo responde si la red falla o tarda.
-const CACHE = 'bottle-game-v1';
+const CACHE = 'bottle-game-v2';
 const TIMEOUT = 4000;
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
-  'js/app.js', 'js/camera.js', 'js/game.js', 'js/vision.js', 'js/voice.js',
+  'js/app.js', 'js/camera.js', 'js/game.js', 'js/outline.js', 'js/vision.js', 'js/voice.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
 ];
 
