@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Juego de botellas</title>
+  <meta name="description" content="Árbitro por cámara y voz para el juego de ordenar botellas por color.">
+  <meta name="theme-color" content="#14171f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="stage">
+    <video id="video" playsinline muted></video>
+    <svg id="overlay" aria-hidden="true"></svg>
+  </main>
+
+  <header id="status" hidden>
+    <span id="voice-state" class="chip" role="status"></span>
+    <span id="view-state" class="chip"></span>
+  </header>
+
+  <p id="answer" role="alert" hidden></p>
+
+  <nav id="controls" hidden>
+    <button id="settings-open" class="secondary">Ajustes</button>
+    <button id="adjust-open" class="secondary">Encuadre</button>
+    <button id="ask" class="primary">Consultar</button>
+  </nav>
+
+  <nav id="adjust-bar" hidden>
+    <span>Arrastra las esquinas hasta centrar cada marca en una botella.</span>
+    <button id="detect" class="secondary">Detectar</button>
+    <button id="adjust-save" class="primary">Fijar</button>
+  </nav>
+
+  <section id="welcome">
+    <div>
+      <h1>Juego de botellas</h1>
+      <p>Coloca el teléfono fijo en horizontal, con las dos filas de botellas dentro de la imagen.</p>
+      <p>Pregunta en voz alta <strong id="phrase-hint"></strong> y la app dirá cuántas están en su lugar.</p>
+      <button id="start" class="primary">Comenzar</button>
+      <p id="start-error" role="alert"></p>
+    </div>
+  </section>
+
+  <p id="rotate">Gira el teléfono a posición horizontal.</p>
+
+  <dialog id="settings">
+    <form method="dialog">
+      <h2>Ajustes</h2>
+      <label>Frase de control <input id="set-phrase" type="text" maxlength="60" autocomplete="off"></label>
+      <label>Botellas por fila <input id="set-n" type="number" min="3" max="12" required></label>
+      <label class="check"><input id="set-debug" type="checkbox"> Modo diagnóstico (revela la solución)</label>
+      <button class="primary" value="save">Guardar</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
