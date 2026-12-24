@@ -1,9 +1,11 @@
 // Network first: siempre se intenta la red; la caché solo responde si la red falla o tarda.
-const CACHE = 'bottle-game-v2';
+const VERSION = ''; // carpeta de la versión; la completa scripts/build-site.sh
+const CACHE = `bottle-game-${VERSION || 'dev'}`;
 const TIMEOUT = 4000;
 const FILES = [
-  './', 'index.html', 'styles.css', 'manifest.webmanifest',
-  'js/app.js', 'js/camera.js', 'js/game.js', 'js/outline.js', 'js/vision.js', 'js/voice.js',
+  './', 'index.html', 'manifest.webmanifest',
+  ...['styles.css', 'js/app.js', 'js/camera.js', 'js/game.js', 'js/outline.js', 'js/vision.js', 'js/voice.js']
+    .map((file) => VERSION + file),
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
 ];
 
@@ -37,8 +39,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const timeout = new Promise((resolve) => setTimeout(resolve, TIMEOUT));
     const response = await Promise.race([network.catch(() => null), timeout]);
-    if (response) return response;
+    if (response?.ok) return response;
     const cached = await caches.match(request, { ignoreSearch: true });
-    return cached ?? network;
+    return cached ?? response ?? network;
   })());
 });
