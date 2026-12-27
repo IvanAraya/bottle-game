@@ -98,9 +98,11 @@ function drawFraming(w, h, g) {
   overlay.replaceChildren(...nodes);
 }
 
+let tooDark = false;
 function drawOutline(frame) {
   const canvas = $('outline');
-  const { mask, width, height } = outlineMask(frame);
+  const { mask, width, height, brightness } = outlineMask(frame);
+  tooDark = brightness < 10;
   canvas.width = width;
   canvas.height = height;
   if (framed && !adjusting) return; // ya se ven las siluetas
@@ -258,12 +260,21 @@ async function monitor() {
 // ---------- Encuadre con cámara frontal ----------
 
 async function framingLoop() {
-  let readAt = 0, misses = 0;
+  let readAt = 0, misses = 0, frameAt = performance.now();
   for (;;) {
     await wait(FRAMING_INTERVAL);
-    if (phase !== 'framing' || busy || document.visibilityState !== 'visible') continue;
+    if (phase !== 'framing' || busy || document.visibilityState !== 'visible') {
+      frameAt = performance.now();
+      continue;
+    }
     const frame = grabFrame(video);
-    if (!frame) continue;
+    if (!frame) {
+      if (performance.now() - frameAt > 4000) {
+        $('framing-hint').textContent = 'No llega imagen de la cámara. Cierren otras apps que la usen y vuelvan a abrir esta.';
+      }
+      continue;
+    }
+    frameAt = performance.now();
     if (!adjusting && performance.now() > readAt) {
       let reading = read(frame);
       if (!reading.ok && !settings.fixed && autoFrame(frame, true)) reading = read(frame);
@@ -280,6 +291,7 @@ function setFramed(on) {
   framed = on;
   $('play').disabled = !on;
   const hint = on ? 'Encuadre listo. Dejen el teléfono quieto.'
+    : tooDark ? 'La imagen llega muy oscura. Revisen que nada tape la cámara frontal y que haya luz.'
     : settings.fixed ? 'No se leen bien las botellas. Revisen el ajuste manual y la luz.'
       : 'Muevan el teléfono hasta que el borde superior de la caja quede sobre la línea.';
   if ($('framing-hint').textContent !== hint) $('framing-hint').textContent = hint;

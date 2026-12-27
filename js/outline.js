@@ -9,11 +9,13 @@ export const GUIDE_LINE = 0.48; // altura de la línea guía, como fracción de 
 const BLOCK = 3; // se promedian bloques para que el ruido de la cámara no parezca contorno
 const EDGE_THRESHOLD = 0.045;
 
-// Devuelve { mask, width, height }: mask vale 1 en los bordes y 0 en el resto.
+// Devuelve { mask, width, height, brightness }: mask vale 1 en los bordes y 0 en el resto;
+// brightness (0..255) es el brillo medio de la parte visible.
 export function outlineMask(img) {
   const width = Math.floor(img.width / BLOCK), height = Math.floor(img.height / BLOCK);
   const visibleRows = Math.floor(height * GUIDE_LINE);
-  const labs = Array(width * visibleRows);
+  const blocks = new Float32Array(width * visibleRows * 3);
+  let total = 0;
   for (let y = 0; y < visibleRows; y++) {
     for (let x = 0; x < width; x++) {
       const sum = [0, 0, 0];
@@ -23,9 +25,17 @@ export function outlineMask(img) {
           for (let k = 0; k < 3; k++) sum[k] += img.data[i + k];
         }
       }
-      labs[y * width + x] = rgbToLab(...sum.map((v) => Math.round(v / BLOCK ** 2)));
+      for (let k = 0; k < 3; k++) {
+        blocks[(y * width + x) * 3 + k] = sum[k] / BLOCK ** 2;
+        total += sum[k] / BLOCK ** 2;
+      }
     }
   }
+  // Con poca luz se aclara la imagen antes de buscar bordes; si no, la pantalla quedaría negra.
+  const brightness = total / blocks.length;
+  const gain = Math.min(5, Math.max(1, 100 / Math.max(1, brightness)));
+  const labs = Array.from({ length: width * visibleRows }, (_, i) =>
+    rgbToLab(...[0, 1, 2].map((k) => Math.min(255, Math.round(blocks[i * 3 + k] * gain)))));
   const mask = new Uint8Array(width * height);
   for (let y = 0; y < visibleRows - 1; y++) {
     for (let x = 0; x < width - 1; x++) {
@@ -34,7 +44,7 @@ export function outlineMask(img) {
         || colorDistance(labs[i], labs[i + width]) > EDGE_THRESHOLD) mask[i] = 1;
     }
   }
-  return { mask, width, height };
+  return { mask, width, height, brightness };
 }
 
 // Deduce la fila de la caja a partir de la superior, con las proporciones reales del juego.
